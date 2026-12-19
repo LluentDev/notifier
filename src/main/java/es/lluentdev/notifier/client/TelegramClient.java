@@ -5,6 +5,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.HtmlUtils;
 
 import es.lluentdev.notifier.model.CheapShark;
 import es.lluentdev.notifier.model.FreeToGame;
@@ -51,10 +52,10 @@ public class TelegramClient {
 
                                 🔗 <a href="%s">Reclamar juego aquí</a>
                                 """.formatted(
-                                game.title(),
-                                game.description(),
-                                game.worth(),
-                                game.platform(),
+                                esc(game.title()),
+                                esc(game.description()),
+                                esc(game.worth()),
+                                esc(game.platform()),
                                 game.openGiveawayUrl());
 
                 Map<String, Object> payload = Map.of(
@@ -92,7 +93,7 @@ public class TelegramClient {
 
                                 🔗 <a href="%s">Reclamar oferta aquí</a>
                                 """.formatted(
-                                deal.title(),
+                                esc(deal.title()),
                                 deal.normalPrice(),
                                 dealUrl);
 
@@ -127,13 +128,15 @@ public class TelegramClient {
 
                                 <b>%s</b>
 
-                                💰 <b>Precio Original:</b> $%s (Ahora GRATIS)
+                                📝 %s
 
-                                🔗 <a href="%s">Reclamar oferta aquí</a>
+                                💻 <b>Plataforma:</b> %s
+
+                                🔗 <a href="%s">Jugar gratis aquí</a>
                                 """.formatted(
-                                deal.title(),
-                                deal.platform(),
-                                deal.short_description(),
+                                esc(deal.title()),
+                                esc(deal.short_description()),
+                                esc(deal.platform()),
                                 dealUrl);
 
                 Map<String, Object> payload = Map.of(
@@ -150,6 +153,11 @@ public class TelegramClient {
                                 .body(payload)
                                 .retrieve()
                                 .toBodilessEntity();
+        }
+
+        /** Escapa &, < y > para que Telegram no rechace el mensaje con parse_mode HTML. */
+        private static String esc(String text) {
+                return text == null ? "" : HtmlUtils.htmlEscape(text);
         }
 
         /**

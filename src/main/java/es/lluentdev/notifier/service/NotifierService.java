@@ -96,9 +96,8 @@ public class NotifierService {
                 for (GiveAway game : gamerPowerGames) {
                     String key = "GP_" + game.id();
                     if (!notifiedDealKeys.contains(key)) {
-                        if (!silent) {
-                            telegramClient.sendGiveawayNotification(game);
-                            System.out.println("✅ Notificado (GamerPower): " + game.title());
+                        if (!silent && !send(() -> telegramClient.sendGiveawayNotification(game), game.title())) {
+                            continue;
                         }
                         notifiedDealKeys.add(key);
                     }
@@ -114,9 +113,8 @@ public class NotifierService {
             for (CheapShark deal : cheapSharkDeals) {
                 String key = "CS_" + deal.dealID();
                 if (!notifiedDealKeys.contains(key)) {
-                    if (!silent) {
-                        telegramClient.sendCheapSharkNotification(deal);
-                        System.out.println("✅ Notificado (CheapShark): " + deal.title());
+                    if (!silent && !send(() -> telegramClient.sendCheapSharkNotification(deal), deal.title())) {
+                        continue;
                     }
                     notifiedDealKeys.add(key);
                 }
@@ -135,15 +133,35 @@ public class NotifierService {
                 String key = "FTG_" + game.id();
                 if (!notifiedDealKeys.contains(key)) {
                     if (!silent) {
-                        telegramClient.sendFreeToGameNotification(game);
-                        System.out.println("✅ Notificado (FreeToGame): " + game.title());
+                        boolean ok = send(() -> telegramClient.sendFreeToGameNotification(game), game.title());
                         Thread.sleep(1000); // Pausa para no saturar la API de Telegram
+                        if (!ok) {
+                            continue;
+                        }
                     }
                     notifiedDealKeys.add(key);
                 }
             }
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
             System.err.println("⚠️ Error consultando FreeToGame: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Envía una notificación sin que un fallo corte el resto de envíos.
+     * Si falla, el juego no se marca como notificado y se reintenta en la
+     * siguiente comprobación.
+     */
+    private boolean send(Runnable notification, String title) {
+        try {
+            notification.run();
+            System.out.println("✅ Notificado: " + title);
+            return true;
+        } catch (Exception e) {
+            System.err.println("⚠️ Error enviando '" + title + "' a Telegram: " + e.getMessage());
+            return false;
         }
     }
 }
