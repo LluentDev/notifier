@@ -31,6 +31,12 @@ public class NotifierController {
         this.giveAwayService = giveAwayService;
     }
 
+    // Endpoint ligero para el ping externo que evita que Render duerma el servicio
+    @GetMapping("/ping")
+    public ResponseEntity<String> ping() {
+        return ResponseEntity.ok("pong");
+    }
+
     // Obtiene la lista de todos los juegos activos
     @GetMapping
     public ResponseEntity<List<GiveAway>> getAllActiveGames() {

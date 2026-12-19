@@ -1,8 +1,8 @@
 package es.lluentdev.notifier.service;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -33,7 +33,8 @@ public class NotifierService {
     private final FreeToGameClient freeToGameClient;
 
     // Set para almacenar los identificadores de los juegos ya notificados
-    private final Set<String> notifiedDealKeys = new HashSet<>();
+    // Concurrente: lo usan a la vez el scheduler y el endpoint /check-now
+    private final Set<String> notifiedDealKeys = ConcurrentHashMap.newKeySet();
 
     public NotifierService(GamerPowerClient gamerPowerClient,
             CheapSharkClient cheapSharkClient,
